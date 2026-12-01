@@ -11,9 +11,9 @@
 \setlength{\emergencystretch}{2em}
 \definecolor{navy}{HTML}{18384B}
 \definecolor{teal}{HTML}{147D76}
-\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,pdftitle={Rapport d'avancement - Surveillance de la pollution et des déchets plastiques},pdfauthor={Hajar Laziz}}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,pdftitle={Rapport d'avancement - Surveillance de la pollution et des déchets plastiques},pdfauthor={LAZIZ HAJAR et JIHANE HAMOUCHI}}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily Hajar Laziz | Computer Vision}
+\fancyhead[L]{\footnotesize\sffamily LAZIZ HAJAR / JIHANE HAMOUCHI}
 \fancyhead[R]{\small\sffamily Rapport d'avancement}
 \fancyfoot[C]{\small\thepage}
 \setlength{\headheight}{15pt}
@@ -26,7 +26,7 @@
 \begin{document}
 \begin{titlepage}
 \centering
-\includegraphics[width=8cm]{assets/logo_fssm.png}\par
+\includegraphics[width=13cm]{assets/logo_fssm.png}\par
 \vspace{.8cm}
 {\large Université Cadi Ayyad\\Faculté des Sciences Semlalia, Marrakech}\par
 \vspace{1.3cm}
@@ -36,16 +36,14 @@
 \vspace{.7cm}
 {\Large Détection et segmentation par apprentissage profond}\par
 \vspace{.6cm}
-{\large YOLO11n · Faster R-CNN · Mask R-CNN}\par
 \vspace{1.2cm}
 \rule{\linewidth}{.5pt}\par
-{\Large Réalisé par : \textbf{Hajar Laziz}}\par
+{\Large Réalisé par :}\par
+{\Large\textbf{LAZIZ HAJAR et JIHANE HAMOUCHI}}\par
 {\large Module : Computer Vision}\par
 \rule{\linewidth}{.5pt}\par
 \vspace{.7cm}
-\note{\textbf{État du projet.} Les entraînements YOLO11n et Faster R-CNN disposent de résultats enregistrés. Mask R-CNN constitue l'étape actuelle : entraînement en cours, résultats de segmentation à venir.}
 \vfill
-{\large 1\textsuperscript{er} décembre 2026}\par
 Année universitaire 2026--2027\par
 \vspace{.4cm}
 \href{https://github.com/HajarLaziz/Surveillance-de-pollution-et-des-dechets-plastique}{Dépôt GitHub du projet}
@@ -61,7 +59,7 @@ La difficulté principale provient de la diversité des déchets, des petits obj
 \par\noindent\begin{tabularx}{\linewidth}{@{}p{3.2cm}Xp{3.1cm}@{}}\toprule
 Étape & Travail et constat & État \\\midrule
 Premier YOLO11n & Essai de 10 époques, performances de validation limitées : mAP50--95 de 16,60\,\%. & Réalisé, ancien rapport \\
-RT-DETR-L & Architecture étudiée et intégration décrite dans l'ancien projet ; aucun résultat d'entraînement TACO fourni. & Non confirmé entraîné \\
+YOLOv8n & Notebook de préparation, fine-tuning et évaluation sur TACO. & Travail antérieur \\
 Faster R-CNN & Fine-tuning sur six groupes, 25 époques, évaluation sur 160 images de test. & Réalisé, sorties disponibles \\
 YOLO11n prolongé & Entraînement de 50 époques, validation et test sur l'export TACO à 18 classes. & Réalisé, sorties disponibles \\
 Mask R-CNN & Préparation des masques, adaptation des têtes et pipeline V4 limitant la mémoire GPU. & Entraînement en cours \\\bottomrule
@@ -79,7 +77,7 @@ Mask R-CNN / test & 6 & \multicolumn{2}{c}{Non disponibles} \\\bottomrule
 \note{Ces lignes décrivent des expériences différentes. Elles ne constituent pas un classement équitable des architectures : données, taxonomies et partitions ne sont pas identiques. Une valeur non disponible n'est pas un score nul.}
 
 \subsection*{Portée du rapport}
-Les résultats sont retranscrits depuis les sorties des notebooks et, pour l'essai ancien, depuis \texttt{comparaison.pdf}. Aucun nouvel entraînement n'a été exécuté pour rédiger ce document. Le statut « en cours » de Mask R-CNN correspond à l'avancement communiqué par l'autrice ; le notebook fourni ne contient pas de métriques finales. Le précédent rapport Faster R-CNN était un protocole de conception : les pages suivantes le complètent avec les mesures désormais disponibles.
+Les résultats sont retranscrits depuis les sorties des notebooks et, pour l'essai ancien, depuis \texttt{comparaison.pdf}. Aucun nouvel entraînement n'a été exécuté pour rédiger ce document. Le statut « en cours » de Mask R-CNN correspond à l'avancement communiqué par les autrices ; le notebook fourni ne contient pas de métriques finales. Le précédent rapport Faster R-CNN était un protocole de conception : les pages suivantes le complètent avec les mesures désormais disponibles.
 
 \pageheading{02 / DONNÉES ET ÉVALUATION}{Préparation des données et protocoles}
 \subsection*{TACO original et export YOLO}
@@ -113,22 +111,22 @@ L'IoU mesure le rapport entre intersection et union des boîtes ou des masques. 
 \pageheading{03 / ARCHITECTURES}{Des boîtes englobantes aux masques}
 \subsection*{Faster R-CNN ResNet50-FPN V2}
 \flow{Image RGB}{ResNet50 + FPN\\Cartes multi-échelles}{RPN + RoI Align\\Propositions et régions}{Têtes classes / boîtes\\Filtrage et NMS}
-Le backbone résiduel extrait les caractéristiques. Le FPN fusionne plusieurs échelles ; le RPN propose des régions candidates. RoI Align extrait les caractéristiques de chaque région, puis les têtes prédisent la classe et ajustent la boîte. Le prédicteur Torchvision est remplacé pour six groupes et le fond. Ce détecteur à deux étapes ne produit pas de masque [1].
+Le backbone résiduel extrait les caractéristiques. Le FPN fusionne plusieurs échelles ; le RPN propose des régions candidates. RoI Align extrait les caractéristiques de chaque région, puis les têtes prédisent la classe et ajustent la boîte. Le prédicteur Torchvision est remplacé pour six groupes et le fond. Ce détecteur à deux étapes ne produit pas de masque.
 \[
 \mathcal L_{\rm Faster}=\mathcal L_{\rm RPN,obj}+\mathcal L_{\rm RPN,box}+\mathcal L_{\rm cls}+\mathcal L_{\rm box}.
 \]
 
 \subsection*{YOLO11n}
 \flow{Image\\640 $\times$ 640}{Backbone CNN\\C3k2, SPPF, C2PSA}{Fusion multi-échelle\\Niveaux P3, P4, P5}{Tête de détection\\Boîtes, classes + NMS}
-YOLO11n est la variante légère employée pour la détection à une étape [3]. Les poids \texttt{yolo11n.pt} sont adaptés aux 18 classes de l'export. Le journal du modèle fusionné indique 2\,601\,182 paramètres. L'entraînement associe des pertes de localisation, classification et distribution des coordonnées (DFL). La légèreté motive l'étude de ce modèle pour une future interface, sans constituer à elle seule une validation de sa robustesse.
+YOLO11n est la variante légère employée pour la détection à une étape. Les poids \texttt{yolo11n.pt} sont adaptés aux 18 classes de l'export. Le journal du modèle fusionné indique 2\,601\,182 paramètres. L'entraînement associe des pertes de localisation, classification et distribution des coordonnées (DFL). La légèreté motive l'étude de ce modèle pour une future interface, sans constituer à elle seule une validation de sa robustesse.
 
 \subsection*{Mask R-CNN ResNet50-FPN V2}
 \flow{Image RGB}{ResNet50 + FPN\\RPN}{RoI Align\\Régions alignées}{Classes + boîtes\\Branche de masques}
-Mask R-CNN étend la détection par une branche prédisant un masque pour chaque instance [2]. Les têtes de boîtes et de masques sont remplacées pour six classes plus le fond. La fonction de coût ajoute le terme de segmentation : $\mathcal L_{\rm Mask}=\mathcal L_{\rm Faster}+\mathcal L_{\rm masque}$. Le masque décrit des pixels visibles, et non une surface physique ou une masse de déchets.
+Mask R-CNN étend la détection par une branche prédisant un masque pour chaque instance. Les têtes de boîtes et de masques sont remplacées pour six classes plus le fond. La fonction de coût ajoute le terme de segmentation : $\mathcal L_{\rm Mask}=\mathcal L_{\rm Faster}+\mathcal L_{\rm masque}$. Le masque décrit des pixels visibles, et non une surface physique ou une masse de déchets.
 
-\subsection*{Architecture précédemment étudiée : RT-DETR-L}
-\flow{Image}{Backbone HGNetv2}{Encodeur hybride\\AIFI + fusion CCFM}{Décodeur Transformer\\Classes et boîtes}
-RT-DETR utilise des requêtes et un décodeur Transformer pour produire les détections, sans NMS classique dans sa détection native [4]. L'ancien rapport décrit son intégration mais indique un entraînement TACO non exécuté. En l'absence de journal ou de checkpoint fourni, aucune performance ne lui est attribuée ici.
+\subsection*{YOLOv8n : travail antérieur}
+\flow{Image RGB}{Backbone CNN}{Fusion de caractéristiques\\multi-échelles}{Tête sans ancres\\Classes et boîtes}
+YOLOv8n est un détecteur à une étape, avec une tête sans ancres séparant les prédictions de classes et de boîtes. Le notebook du projet prévoit le chargement de TACO au format YOLO, l'adaptation des poids pré-entraînés, l'inférence et l'export. Cette expérimentation est mentionnée dans l'historique du projet sans présentation de résultats ni comparaison avec les autres modèles.
 {\small Les quatre schémas sont fonctionnels et simplifiés ; ils ne représentent pas chaque couche.}
 
 \pageheading{04 / FASTER R-CNN}{Fine-tuning réalisé et résultats}
@@ -240,36 +238,14 @@ La version V4 limite la résolution, le nombre de propositions et le nombre de d
 \end{enumerate}
 \note{Aucun score de segmentation n'est annoncé à ce stade. Une amélioration des contours ou des performances reste une hypothèse à tester, et non un résultat acquis.}
 
-\pageheading{08 / LIVRABLES ET SUITE}{Bilan, traçabilité et prochaines étapes}
-\subsection*{Livrables du dépôt}
-Les cinq notebooks fournis sont conservés avec leur code et leurs sorties existantes. Les poids entraînés et les jeux de données ne sont pas inclus dans ces pièces.
-\par\noindent\begin{tabularx}{\linewidth}{@{}p{7.1cm}X@{}}\toprule
-Notebook & Rôle \\\midrule
-\path{taco_faster_rcnn_kaggle_t4x2.ipynb} & Protocole Faster R-CNN, sans sorties de résultats \\
-\path{rcnn-plastique.ipynb} & Exécution Faster R-CNN avec logs, scores et figures \\
-\path{YOLO11n_TACO_test.ipynb} & Pipeline YOLO11n, sans résultats enregistrés \\
-\path{yolo11.ipynb} & Exécution YOLO11n, 50 époques et test \\
-\path{Mask_RCNN_TACO_Finetuning_FINAL_v4.ipynb} & Pipeline Mask R-CNN en cours, sans scores finaux \\\bottomrule
-\end{tabularx}
-Le dossier \texttt{reports} contient ce PDF, sa source LaTeX et ses figures. Le README décrit les environnements et le statut des expériences. Les notebooks sont des archives des travaux ; leur publication ne signifie pas qu'une nouvelle exécution GPU a été validée.
+\newpage\section*{Conclusion}
+Le projet a progressé des premiers travaux avec YOLOv8n et YOLO11n vers des expériences de détection disposant de sorties mesurées avec YOLO11n et Faster R-CNN. Les résultats révèlent un apprentissage effectif, mais aussi des limites de rappel, de classes rares et de comparabilité. Mask R-CNN ouvre maintenant l'étape de segmentation.
 
-\subsection*{Priorités pour la prochaine étape}
-Terminer Mask R-CNN et consolider ses sorties constitue la priorité immédiate. Il faudra ensuite harmoniser les classes et les partitions, auditer les scènes proches, corriger le mapping Faster R-CNN et documenter les erreurs par catégorie. La future démonstration pourra afficher l'image annotée, les scores et les comptages ; son intégration avec les nouveaux checkpoints reste à vérifier. L'évaluation sur des scènes locales indépendantes est nécessaire avant tout usage opérationnel.
+\subsection*{Modèle retenu pour la suite : YOLO11n}
+\textbf{YOLO11n est retenu comme modèle principal pour poursuivre le développement de la solution.} Son entraînement de 50 époques fournit un checkpoint évalué, avec une mAP50 de 69,5\,\% et une mAP50--95 de 53,8\,\% sur son jeu de test. Sa taille compacte et le pipeline d'inférence déjà disponible en font le choix de travail privilégié pour la prochaine démonstration.
 
-\subsection*{Conclusion}
-Le projet a progressé d'un premier essai YOLO11n aux performances limitées vers deux expériences de détection disposant de sorties mesurées : YOLO11n prolongé et Faster R-CNN. Les résultats révèlent un apprentissage effectif, mais aussi des limites de rappel, de classes rares et de comparabilité. Mask R-CNN ouvre maintenant l'étape de segmentation. Le prochain jalon est une évaluation contrôlée des trois approches sur un périmètre commun.
+Ce choix reste provisoire : les catégories et les jeux de test actuels diffèrent entre YOLO11n et Faster R-CNN. Il ne démontre donc pas une supériorité générale de YOLO11n. La validation de ce choix portera sur un protocole commun et sur des scènes locales indépendantes. YOLOv8n n'entre pas dans cette comparaison.
 
-\subsection*{Sources et références}
-{\footnotesize
-\textbf{Sources expérimentales :} sorties de \path{rcnn-plastique.ipynb}, cellules 8, 14 et 18 (données, entraînement et test), figure de cellule 20 ; sorties de \texttt{yolo11.ipynb}, cellules 8, 10, 12 et 13 ; configuration du notebook Mask R-CNN V4. Numérotation des cellules à partir de zéro. Essai historique et statut RT-DETR : \texttt{comparaison.pdf}, pages 1--4. Conception initiale : \path{Rapport_TACO_Faster_RCNN.pdf}.
-
-[1] Torchvision, \href{https://docs.pytorch.org/vision/main/models/generated/torchvision.models.detection.fasterrcnn_resnet50_fpn_v2.html}{Faster R-CNN ResNet50-FPN V2}.\quad
-[2] Torchvision, \href{https://docs.pytorch.org/vision/main/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn_v2.html}{Mask R-CNN ResNet50-FPN V2}.
-
-[3] Ultralytics, \href{https://docs.ultralytics.com/models/yolo11/}{YOLO11}.\quad
-[4] Ultralytics, \href{https://docs.ultralytics.com/models/rtdetr/}{RT-DETR}.\quad
-[5] Proença et Simões, \href{https://github.com/pedropro/TACO}{TACO : données et annotations}.
-
-Logo : extrait de l'en-tête d'un \href{https://www.uca.ma/public/files/docs/site-44-ecac9db9b5517becfac400eb95e81bd9-1724630815.pdf}{document institutionnel UCA/FSSM}. Références techniques consultées le 1\textsuperscript{er} décembre 2026.
-}
+\subsection*{Poursuite du projet}
+La prochaine étape consiste à intégrer YOLO11n dans la démonstration, à analyser ses faux positifs et ses objets manqués, puis à vérifier sa robustesse sur de nouvelles images. En parallèle, l'entraînement de Mask R-CNN sera terminé afin d'évaluer l'apport des masques pour délimiter les déchets visibles.
 \end{document}

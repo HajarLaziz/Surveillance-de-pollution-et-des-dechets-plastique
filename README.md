@@ -1,8 +1,8 @@
 # Surveillance de la pollution et des déchets plastiques
 
-Projet Computer Vision — **Hajar Laziz**, Faculté des Sciences Semlalia, Université Cadi Ayyad, Marrakech.
+Projet Computer Vision — **LAZIZ HAJAR et JIHANE HAMOUCHI**, Faculté des Sciences Semlalia, Université Cadi Ayyad, Marrakech.
 
-État d'avancement au **1 décembre 2026** : détection avec YOLO11n et Faster R-CNN ; entraînement Mask R-CNN en cours pour la segmentation d'instances.
+État d’avancement : détection avec YOLO11n et Faster R-CNN ; entraînement Mask R-CNN en cours pour la segmentation d'instances.
 
 ## Rapport
 
@@ -15,6 +15,7 @@ Projet Computer Vision — **Hajar Laziz**, Faculté des Sciences Semlalia, Univ
 |---|---|---|
 | [taco_faster_rcnn_kaggle_t4x2.ipynb](notebooks/taco_faster_rcnn_kaggle_t4x2.ipynb) | Pipeline Faster R-CNN pour Kaggle T4 ×2 | Non |
 | [rcnn-plastique.ipynb](notebooks/rcnn-plastique.ipynb) | Faster R-CNN ResNet50-FPN V2, 25 époques | Oui : logs, test, exemples |
+| [YOLOv8n_TACO_test.ipynb](notebooks/YOLOv8n_TACO_test.ipynb) | Pipeline YOLOv8n, travail antérieur | Résultats non présentés |
 | [YOLO11n_TACO_test.ipynb](notebooks/YOLO11n_TACO_test.ipynb) | Pipeline YOLO11n | Non |
 | [yolo11.ipynb](notebooks/yolo11.ipynb) | YOLO11n, 50 époques et évaluation | Oui |
 | [Mask_RCNN_TACO_Finetuning_FINAL_v4.ipynb](notebooks/Mask_RCNN_TACO_Finetuning_FINAL_v4.ipynb) | Mask R-CNN V4, gestion mémoire GPU | Non, résultats à venir |
@@ -33,7 +34,7 @@ Les notebooks fournis sont archivés sans modification, sorties comprises. Aucun
 
 **Ces scores ne constituent pas un classement direct** : les classes et partitions diffèrent. Le test YOLO est petit et nettement meilleur que sa validation ; vérifier les scènes et doublons. Le mapping Faster R-CNN inclut actuellement `Paper straw` et exclut les images sans cibles. Le mapping Mask R-CNN est différent.
 
-L'ancien rapport mentionne RT-DETR-L comme intégré mais non entraîné sur TACO. Aucun notebook ou résultat RT-DETR n'a été fourni dans cette livraison.
+YOLOv8n est mentionné comme travail antérieur, sans résultats ni comparaison avec les autres modèles.
 
 ## Exécution
 
@@ -53,7 +54,7 @@ Depuis `reports/`, avec Tectonic installé :
 tectonic rapport_avancement.tex
 ```
 
-Les figures nécessaires sont incluses. Le logo provient de l'en-tête d'un [document institutionnel UCA/FSSM](https://www.uca.ma/public/files/docs/site-44-ecac9db9b5517becfac400eb95e81bd9-1724630815.pdf).
+Les figures nécessaires sont incluses. Logo UCA-FSSM fourni par les autrices.
 
 ## Prochaines étapes
 
@@ -66,3 +67,7 @@ Les figures nécessaires sont incluses. Le logo provient de l'en-tête d'un [doc
 ## Sources
 
 [TACO](https://github.com/pedropro/TACO) · [Torchvision](https://docs.pytorch.org/vision/stable/models.html) · [YOLO11](https://docs.ultralytics.com/models/yolo11/)
+
+## Modèle retenu pour la suite
+
+**YOLO11n est le modèle principal retenu provisoirement pour poursuivre le développement et la démonstration.** Son checkpoint évalué et sa taille compacte motivent ce choix. Les tests actuels ne démontrent pas une supériorité générale sur Faster R-CNN, car les taxonomies et partitions diffèrent. YOLOv8n est exclu de la comparaison. Mask R-CNN reste en cours d’entraînement pour la segmentation.
