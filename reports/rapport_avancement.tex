@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{graphicx,booktabs,tabularx,array,amsmath,xcolor,tikz,fancyhdr,enumitem}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{xurl}
+\usepackage{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\definecolor{navy}{HTML}{18384B}
+\definecolor{teal}{HTML}{147D76}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,pdftitle={Rapport d'avancement - Surveillance de la pollution et des déchets plastiques},pdfauthor={Hajar Laziz}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily Hajar Laziz | Computer Vision}
+\fancyhead[R]{\small\sffamily Rapport d'avancement}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\pageheading}[2]{\newpage{\color{teal}\sffamily\small #1}\section*{#2}}
+\newcommand{\note}[1]{\par\colorbox{teal!8}{\parbox{.95\linewidth}{\small #1}}\par}
+\newcommand{\flow}[4]{\begin{center}\begin{tikzpicture}[node distance=3mm,box/.style={draw=teal,fill=teal!6,rounded corners,align=center,text width=3.15cm,minimum height=1.15cm,font=\small},>=Stealth]\node[box](a){#1};\node[box,right=of a](b){#2};\node[box,right=of b](c){#3};\node[box,right=of c](d){#4};\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\end{tikzpicture}\end{center}}
+\begin{document}
+\begin{titlepage}
+\centering
+\includegraphics[width=8cm]{assets/logo_fssm.png}\par
+\vspace{.8cm}
+{\large Université Cadi Ayyad\\Faculté des Sciences Semlalia, Marrakech}\par
+\vspace{1.3cm}
+{\color{teal}\Large\sffamily RAPPORT D'AVANCEMENT}\par
+\vspace{.5cm}
+{\color{navy}\Huge\bfseries Surveillance de la pollution\\[.2cm] et des déchets plastiques}\par
+\vspace{.7cm}
+{\Large Détection et segmentation par apprentissage profond}\par
+\vspace{.6cm}
+{\large YOLO11n · Faster R-CNN · Mask R-CNN}\par
+\vspace{1.2cm}
+\rule{\linewidth}{.5pt}\par
+{\Large Réalisé par : \textbf{Hajar Laziz}}\par
+{\large Module : Computer Vision}\par
+\rule{\linewidth}{.5pt}\par
+\vspace{.7cm}
+\note{\textbf{État du projet.} Les entraînements YOLO11n et Faster R-CNN disposent de résultats enregistrés. Mask R-CNN constitue l'étape actuelle : entraînement en cours, résultats de segmentation à venir.}
+\vfill
+{\large 1\textsuperscript{er} décembre 2026}\par
+Année universitaire 2026--2027\par
+\vspace{.4cm}
+\href{https://github.com/HajarLaziz/Surveillance-de-pollution-et-des-dechets-plastique}{Dépôt GitHub du projet}
+\end{titlepage}
+
+{\color{teal}\sffamily 01 / SYNTHÈSE}
+\section*{Objectif et travaux réalisés}
+Le projet vise à repérer les déchets visibles dans des images de scènes réelles, à les localiser par des boîtes englobantes et à identifier leurs catégories. L'extension en cours vise à produire un masque pour chaque instance afin de mieux décrire sa forme et sa surface visible dans l'image.
+
+La difficulté principale provient de la diversité des déchets, des petits objets, des occultations et du déséquilibre entre catégories. Le transfert d'apprentissage à partir de poids COCO permet d'adapter des modèles pré-entraînés aux données TACO.
+
+\subsection*{Progression des expérimentations}
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{3.2cm}Xp{3.1cm}@{}}\toprule
+Étape & Travail et constat & État \\\midrule
+Premier YOLO11n & Essai de 10 époques, performances de validation limitées : mAP50--95 de 16,60\,\%. & Réalisé, ancien rapport \\
+RT-DETR-L & Architecture étudiée et intégration décrite dans l'ancien projet ; aucun résultat d'entraînement TACO fourni. & Non confirmé entraîné \\
+Faster R-CNN & Fine-tuning sur six groupes, 25 époques, évaluation sur 160 images de test. & Réalisé, sorties disponibles \\
+YOLO11n prolongé & Entraînement de 50 époques, validation et test sur l'export TACO à 18 classes. & Réalisé, sorties disponibles \\
+Mask R-CNN & Préparation des masques, adaptation des têtes et pipeline V4 limitant la mémoire GPU. & Entraînement en cours \\\bottomrule
+\end{tabularx}
+
+\subsection*{Résultats principaux disponibles}
+\par\noindent\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+Expérience / ensemble & Classes & mAP50 & mAP50--95 \\\midrule
+YOLO11n, 10 époques / validation & 18 & 24,55\,\% & 16,60\,\% \\
+YOLO11n, 50 époques / validation & 18 & 37,7\,\% & 28,5\,\% \\
+YOLO11n, 50 époques / test & 18 & 69,5\,\% & 53,8\,\% \\
+Faster R-CNN / test & 6 & 33,64\,\% & 21,54\,\% \\
+Mask R-CNN / test & 6 & \multicolumn{2}{c}{Non disponibles} \\\bottomrule
+\end{tabularx}
+\note{Ces lignes décrivent des expériences différentes. Elles ne constituent pas un classement équitable des architectures : données, taxonomies et partitions ne sont pas identiques. Une valeur non disponible n'est pas un score nul.}
+
+\subsection*{Portée du rapport}
+Les résultats sont retranscrits depuis les sorties des notebooks et, pour l'essai ancien, depuis \texttt{comparaison.pdf}. Aucun nouvel entraînement n'a été exécuté pour rédiger ce document. Le statut « en cours » de Mask R-CNN correspond à l'avancement communiqué par l'autrice ; le notebook fourni ne contient pas de métriques finales. Le précédent rapport Faster R-CNN était un protocole de conception : les pages suivantes le complètent avec les mesures désormais disponibles.
+
+\pageheading{02 / DONNÉES ET ÉVALUATION}{Préparation des données et protocoles}
+\subsection*{TACO original et export YOLO}
+Le notebook Faster R-CNN charge 1\,500 images, 4\,784 annotations et 60 catégories depuis TACO au format COCO. Après sélection des groupes cibles et rejet des boîtes de largeur ou hauteur inférieure à deux pixels, il conserve 1\,059 images contenant au moins un objet retenu. Aucun fichier image manquant n'est signalé.
+
+\par\noindent\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+Pipeline & Entraînement & Validation & Test \\\midrule
+Faster R-CNN : images retenues & 741 & 158 & 160 \\
+Faster R-CNN : objets retenus & 1\,353 & 367 & 358 \\
+YOLO11n : images de l'export & 4\,200 & 1\,704 & 100 \\
+YOLO11n : objets évalués & -- & 4\,830 & 394 \\\bottomrule
+\end{tabularx}
+Le split Faster R-CNN utilise une permutation aléatoire de graine 42 et les proportions 70/15/15. Le notebook YOLO reprend les répertoires \texttt{train}, \texttt{valid} et \texttt{test} du dataset Kaggle \path{vencerlanz09/taco-dataset-yolo-format}. Les effectifs plus élevés de cet export ne représentent pas autant de scènes originales TACO indépendantes ; la provenance et les augmentations doivent être auditées.
+
+\subsection*{Taxonomie effective de Faster R-CNN}
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{3.4cm}Xrr@{}}\toprule
+Groupe & Exemples retenus & Train & Test \\\midrule
+\texttt{bottle} & Bouteilles plastiques transparentes et autres & 228 & 55 \\
+\texttt{cap\_lid} & Bouchons et couvercles plastiques & 199 & 47 \\
+\texttt{film\_bag\_wrapper} & Films, sacs, emballages, sachets de chips & 540 & 169 \\
+\texttt{cup\_container} & Gobelets, boîtes et récipients & 81 & 13 \\
+\texttt{straw\_utensil} & Pailles et ustensiles & 136 & 28 \\
+\texttt{other\_plastic} & Autres plastiques, gants, anneaux, tubes & 169 & 46 \\\bottomrule
+\end{tabularx}
+\textbf{Point à corriger :} la règle fondée sur le mot \texttt{straw} inclut également \texttt{Paper straw}. Le modèle actuel ne correspond donc pas à une sélection strictement plastique. Les images sans cible ont été exclues, contrairement au protocole initial qui prévoyait des négatifs. Ces écarts sont conservés dans la description des résultats réellement obtenus.
+
+\subsection*{Lecture des métriques}
+L'IoU mesure le rapport entre intersection et union des boîtes ou des masques. L'AP résume la courbe précision-rappel ; la mAP est la moyenne sur les classes. La mAP50 utilise une IoU de 0,50 ; la mAP50--95 moyenne dix seuils de 0,50 à 0,95. La précision mesure la proportion de détections correctes et le rappel la proportion d'objets retrouvés.
+\note{Pour la comparaison finale : figer les mêmes images de test, harmoniser les catégories, vérifier les doublons et scènes proches, puis sélectionner chaque checkpoint uniquement sur validation. La box mAP et la mask mAP doivent rester séparées.}
+
+\pageheading{03 / ARCHITECTURES}{Des boîtes englobantes aux masques}
+\subsection*{Faster R-CNN ResNet50-FPN V2}
+\flow{Image RGB}{ResNet50 + FPN\\Cartes multi-échelles}{RPN + RoI Align\\Propositions et régions}{Têtes classes / boîtes\\Filtrage et NMS}
+Le backbone résiduel extrait les caractéristiques. Le FPN fusionne plusieurs échelles ; le RPN propose des régions candidates. RoI Align extrait les caractéristiques de chaque région, puis les têtes prédisent la classe et ajustent la boîte. Le prédicteur Torchvision est remplacé pour six groupes et le fond. Ce détecteur à deux étapes ne produit pas de masque [1].
+\[
+\mathcal L_{\rm Faster}=\mathcal L_{\rm RPN,obj}+\mathcal L_{\rm RPN,box}+\mathcal L_{\rm cls}+\mathcal L_{\rm box}.
+\]
+
+\subsection*{YOLO11n}
+\flow{Image\\640 $\times$ 640}{Backbone CNN\\C3k2, SPPF, C2PSA}{Fusion multi-échelle\\Niveaux P3, P4, P5}{Tête de détection\\Boîtes, classes + NMS}
+YOLO11n est la variante légère employée pour la détection à une étape [3]. Les poids \texttt{yolo11n.pt} sont adaptés aux 18 classes de l'export. Le journal du modèle fusionné indique 2\,601\,182 paramètres. L'entraînement associe des pertes de localisation, classification et distribution des coordonnées (DFL). La légèreté motive l'étude de ce modèle pour une future interface, sans constituer à elle seule une validation de sa robustesse.
+
+\subsection*{Mask R-CNN ResNet50-FPN V2}
+\flow{Image RGB}{ResNet50 + FPN\\RPN}{RoI Align\\Régions alignées}{Classes + boîtes\\Branche de masques}
+Mask R-CNN étend la détection par une branche prédisant un masque pour chaque instance [2]. Les têtes de boîtes et de masques sont remplacées pour six classes plus le fond. La fonction de coût ajoute le terme de segmentation : $\mathcal L_{\rm Mask}=\mathcal L_{\rm Faster}+\mathcal L_{\rm masque}$. Le masque décrit des pixels visibles, et non une surface physique ou une masse de déchets.
+
+\subsection*{Architecture précédemment étudiée : RT-DETR-L}
+\flow{Image}{Backbone HGNetv2}{Encodeur hybride\\AIFI + fusion CCFM}{Décodeur Transformer\\Classes et boîtes}
+RT-DETR utilise des requêtes et un décodeur Transformer pour produire les détections, sans NMS classique dans sa détection native [4]. L'ancien rapport décrit son intégration mais indique un entraînement TACO non exécuté. En l'absence de journal ou de checkpoint fourni, aucune performance ne lui est attribuée ici.
+{\small Les quatre schémas sont fonctionnels et simplifiés ; ils ne représentent pas chaque couche.}
+
+\pageheading{04 / FASTER R-CNN}{Fine-tuning réalisé et résultats}
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{4.2cm}X@{}}\toprule
+Paramètre & Configuration du notebook exécuté \\\midrule
+Modèle / initialisation & Faster R-CNN ResNet50-FPN V2, poids COCO \\
+Calcul & Kaggle, 2 Tesla T4, DistributedDataParallel \\
+Batch & 2 images par GPU, soit 4 au total \\
+Optimiseur & SGD ; momentum 0,9 ; weight decay $5\times10^{-4}$ \\
+Phase 1 & 5 époques ; corps ResNet gelé ; taux $10^{-3}$ \\
+Phase 2 & 20 époques ; dégel de layer2--layer4 ; taux $10^{-4}$ \\
+Taille et augmentation & Minimum 768, maximum 1\,024 ; retournement horizontal et variation luminosité/contraste \\
+Sélection & Meilleure mAP50--95 de validation \\\bottomrule
+\end{tabularx}
+
+\includegraphics[width=\linewidth]{assets/faster_courbes.pdf}
+{\small Courbes reconstruites à partir des 25 lignes du journal. Le trait vertical sépare les deux phases.}
+
+La perte passe de 0,6915 à 0,1939. Le meilleur checkpoint est obtenu à l'époque 22 : mAP50--95 de validation de \textbf{24,85\,\%}, avec mAP50 de 34,37\,\%. L'entraînement dure 54,2 minutes selon le journal. Le score de test est mesuré avec ce checkpoint, et non nécessairement avec la dernière époque.
+
+\begin{center}\begin{tabular}{@{}lrrr@{}}\toprule
+Ensemble & mAP50--95 & mAP50 & mAP75 \\\midrule
+Test, 160 images & \textbf{21,54\,\%} & \textbf{33,64\,\%} & 22,57\,\% \\\bottomrule
+\end{tabular}\end{center}
+L'écart validation-test de 3,31 points de mAP50--95 invite à poursuivre l'analyse de généralisation ; il ne suffit pas à lui seul à diagnostiquer un surapprentissage. Le journal contient un avertissement sur l'ordre \texttt{scheduler.step()} / \texttt{optimizer.step()}. Ce point devra être vérifié, notamment lorsque l'AMP saute une mise à jour, avant une nouvelle campagne.
+
+\pageheading{05 / FASTER R-CNN}{Analyse par classe et exemples réels}
+\par\noindent\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Groupe & Objets de test & AP50--95 \\\midrule
+Bouteilles & 55 & 49,73\,\% \\
+Bouchons / couvercles & 47 & 28,05\,\% \\
+Films / sacs / emballages & 169 & 26,48\,\% \\
+Gobelets / récipients & 13 & 11,36\,\% \\
+Pailles / ustensiles & 28 & 10,71\,\% \\
+Autres plastiques & 46 & 2,90\,\% \\\bottomrule
+\end{tabularx}
+
+Les bouteilles constituent la catégorie la mieux reconnue. Les classes « autres plastiques », pailles/ustensiles et gobelets/récipients restent difficiles. Le faible nombre d'exemples de certaines catégories et leur hétérogénéité constituent des pistes explicatives, à confirmer par inspection des faux positifs et faux négatifs. L'AP n'est pas un taux de détection de tous les objets.
+
+\begin{center}\includegraphics[width=\linewidth]{assets/faster_cell_20.png}\end{center}
+{\small Exemples de prédictions extraits directement de la cellule 20 de \path{rcnn-plastique.ipynb}. Ces images illustrent les sorties du modèle ; elles ne remplacent pas l'évaluation quantitative.}
+
+\subsection*{Améliorations ciblées}
+\begin{itemize}
+\item Corriger les catégories ambiguës et documenter un mapping explicitement plastique.
+\item Réintroduire des scènes sans déchets cibles pour mesurer les fausses alertes.
+\item Renforcer les catégories rares et analyser les erreurs selon la taille des objets.
+\item Comparer les résolutions et les augmentations sur validation, sans réutiliser le test pour sélectionner les paramètres.
+\end{itemize}
+
+\pageheading{06 / YOLO11n}{Du premier essai à l'entraînement prolongé}
+\subsection*{Premier essai : résultats limités}
+L'ancien rapport \texttt{comparaison.pdf} décrit un entraînement YOLO11n de 10 époques, batch 8, entrée 640 et graine 42. Les scores de validation rapportés sont : précision 37,19\,\%, rappel 28,29\,\%, mAP50 24,55\,\% et mAP50--95 16,60\,\%. Le rappel limité a motivé la poursuite des essais. Ces valeurs proviennent du rapport antérieur ; les fichiers de mesure bruts de cet essai ne font pas partie des pièces fournies ici.
+
+\subsection*{Nouvel essai : 50 époques}
+Le notebook exécuté \texttt{yolo11.ipynb} utilise un batch de 16, une entrée de 640, la graine 42, des poids COCO et un optimiseur demandé en mode automatique. L'exécution sur Tesla T4 couvre les 50 époques et dure 0,622 heure, soit environ 37,3 minutes. La meilleure sauvegarde est ensuite évaluée sur le test distinct de 100 images.
+
+\par\noindent\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Indicateur & Validation (1\,704 images) & Test (100 images) \\\midrule
+Précision moyenne & 62,0\,\% & 83,9\,\% \\
+Rappel moyen & 36,4\,\% & 63,9\,\% \\
+mAP50 & 37,7\,\% & 69,5\,\% \\
+mAP50--95 & 28,5\,\% & 53,8\,\% \\\bottomrule
+\end{tabularx}
+La mAP50--95 de validation dépasse de 11,90 points celle du premier essai. Cette progression est descriptive : le batch et l'environnement changent également, ce qui ne permet pas d'attribuer tout le gain au nombre d'époques.
+
+\subsection*{Résultats de test pour des catégories d'intérêt}
+\par\noindent\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+Classe de l'export & Instances & AP50 & AP50--95 \\\midrule
+Bottle & 13 & 69,2\,\% & 45,3\,\% \\
+Other plastic & 28 & 63,7\,\% & 51,6\,\% \\
+Plastic bag - wrapper & 59 & 72,7\,\% & 57,7\,\% \\
+Plastic container & 2 & 100,0\,\% & 92,5\,\% \\
+Straw & 12 & 84,6\,\% & 58,1\,\% \\\bottomrule
+\end{tabularx}
+\note{Le test affiche des scores nettement supérieurs à la validation. Il est petit et certaines classes ne comptent que deux objets. Vérifier la provenance, les doublons et la distribution des scènes avant toute conclusion de généralisation. Les catégories « Bottle » et « Straw » ne garantissent pas à elles seules un matériau plastique.}
+Le journal indique 5,6 ms d'inférence par image sur le test, hors prétraitement et post-traitement. Ce chiffre ne constitue pas un benchmark à batch 1 ni une mesure de latence de l'application ; aucun benchmark comparable Faster R-CNN n'est disponible.
+
+\pageheading{07 / MASK R-CNN}{Étape actuelle : segmentation d'instances}
+\subsection*{Objectif et état d'avancement}
+L'entraînement de Mask R-CNN est en cours. Le notebook V4 fourni contient la préparation et le protocole complet, mais aucune sortie de métriques finales. L'objectif est de passer de la seule localisation rectangulaire à la délimitation des déchets au pixel près, puis d'évaluer séparément boîtes et masques.
+
+\subsection*{Pipeline implémenté}
+Les polygones et RLE COCO sont convertis en masques binaires avec \texttt{pycocotools}. Les boîtes sont dérivées des masques. L'orientation EXIF et les dimensions sont contrôlées ; une incohérence déclenche une erreur. Le split 70/15/15 est réalisé par image avec recherche d'une partition contenant toutes les classes. Les images sans plastique sont conservées comme négatifs.
+
+Les six catégories sont : bouteilles plastiques, sacs plastiques, gobelets plastiques, bouchons plastiques, pailles plastiques et autres plastiques. Le groupe « autres » inclut notamment films, emballages et certains objets en mousse. \textbf{Ce regroupement diffère de celui de Faster R-CNN.} Un alignement sera nécessaire pour comparer les box mAP.
+
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{4.4cm}X@{}}\toprule
+Paramètre & Configuration prévue dans V4 \\\midrule
+Modèle & Mask R-CNN ResNet50-FPN V2, poids COCO \\
+Phases & 5 époques pour les têtes puis 20 de fine-tuning \\
+Taux d'apprentissage & $10^{-3}$ puis $10^{-4}$ \\
+Batch / résolution & 1 image ; minimum 384, maximum 512 \\
+Mémoire & AMP activé ; workers 0 ; maximum 50 détections \\
+Validation & Inférence image par image ; repli CPU en cas d'OOM \\
+Checkpoint & Sélection sur mask mAP50--95 de validation \\
+Sorties attendues & Box mAP, mask mAP, pertes et prédictions segmentées \\\bottomrule
+\end{tabularx}
+
+\subsection*{Gestion des contraintes matérielles}
+La version V4 limite la résolution, le nombre de propositions et le nombre de détections afin de réduire le risque de saturation mémoire GPU. Une sauvegarde est prévue avant validation. Ces choix facilitent l'exécution mais peuvent réduire la qualité sur les petits objets et dans les scènes denses ; leur impact devra être mesuré.
+
+\subsection*{Résultats à intégrer à la prochaine version}
+\begin{enumerate}
+\item Confirmer la fin d'entraînement et relever l'époque du meilleur checkpoint.
+\item Exporter les box mAP et mask mAP sur validation puis sur le test réservé.
+\item Produire les AP par classe et des exemples de masques, dont des échecs.
+\item Archiver les splits, le mapping, les versions et les réglages effectivement exécutés.
+\end{enumerate}
+\note{Aucun score de segmentation n'est annoncé à ce stade. Une amélioration des contours ou des performances reste une hypothèse à tester, et non un résultat acquis.}
+
+\pageheading{08 / LIVRABLES ET SUITE}{Bilan, traçabilité et prochaines étapes}
+\subsection*{Livrables du dépôt}
+Les cinq notebooks fournis sont conservés avec leur code et leurs sorties existantes. Les poids entraînés et les jeux de données ne sont pas inclus dans ces pièces.
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{7.1cm}X@{}}\toprule
+Notebook & Rôle \\\midrule
+\path{taco_faster_rcnn_kaggle_t4x2.ipynb} & Protocole Faster R-CNN, sans sorties de résultats \\
+\path{rcnn-plastique.ipynb} & Exécution Faster R-CNN avec logs, scores et figures \\
+\path{YOLO11n_TACO_test.ipynb} & Pipeline YOLO11n, sans résultats enregistrés \\
+\path{yolo11.ipynb} & Exécution YOLO11n, 50 époques et test \\
+\path{Mask_RCNN_TACO_Finetuning_FINAL_v4.ipynb} & Pipeline Mask R-CNN en cours, sans scores finaux \\\bottomrule
+\end{tabularx}
+Le dossier \texttt{reports} contient ce PDF, sa source LaTeX et ses figures. Le README décrit les environnements et le statut des expériences. Les notebooks sont des archives des travaux ; leur publication ne signifie pas qu'une nouvelle exécution GPU a été validée.
+
+\subsection*{Priorités pour la prochaine étape}
+Terminer Mask R-CNN et consolider ses sorties constitue la priorité immédiate. Il faudra ensuite harmoniser les classes et les partitions, auditer les scènes proches, corriger le mapping Faster R-CNN et documenter les erreurs par catégorie. La future démonstration pourra afficher l'image annotée, les scores et les comptages ; son intégration avec les nouveaux checkpoints reste à vérifier. L'évaluation sur des scènes locales indépendantes est nécessaire avant tout usage opérationnel.
+
+\subsection*{Conclusion}
+Le projet a progressé d'un premier essai YOLO11n aux performances limitées vers deux expériences de détection disposant de sorties mesurées : YOLO11n prolongé et Faster R-CNN. Les résultats révèlent un apprentissage effectif, mais aussi des limites de rappel, de classes rares et de comparabilité. Mask R-CNN ouvre maintenant l'étape de segmentation. Le prochain jalon est une évaluation contrôlée des trois approches sur un périmètre commun.
+
+\subsection*{Sources et références}
+{\footnotesize
+\textbf{Sources expérimentales :} sorties de \path{rcnn-plastique.ipynb}, cellules 8, 14 et 18 (données, entraînement et test), figure de cellule 20 ; sorties de \texttt{yolo11.ipynb}, cellules 8, 10, 12 et 13 ; configuration du notebook Mask R-CNN V4. Numérotation des cellules à partir de zéro. Essai historique et statut RT-DETR : \texttt{comparaison.pdf}, pages 1--4. Conception initiale : \path{Rapport_TACO_Faster_RCNN.pdf}.
+
+[1] Torchvision, \href{https://docs.pytorch.org/vision/main/models/generated/torchvision.models.detection.fasterrcnn_resnet50_fpn_v2.html}{Faster R-CNN ResNet50-FPN V2}.\quad
+[2] Torchvision, \href{https://docs.pytorch.org/vision/main/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn_v2.html}{Mask R-CNN ResNet50-FPN V2}.
+
+[3] Ultralytics, \href{https://docs.ultralytics.com/models/yolo11/}{YOLO11}.\quad
+[4] Ultralytics, \href{https://docs.ultralytics.com/models/rtdetr/}{RT-DETR}.\quad
+[5] Proença et Simões, \href{https://github.com/pedropro/TACO}{TACO : données et annotations}.
+
+Logo : extrait de l'en-tête d'un \href{https://www.uca.ma/public/files/docs/site-44-ecac9db9b5517becfac400eb95e81bd9-1724630815.pdf}{document institutionnel UCA/FSSM}. Références techniques consultées le 1\textsuperscript{er} décembre 2026.
+}
+\end{document}
